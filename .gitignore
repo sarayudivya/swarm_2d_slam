@@ -1,0 +1,22 @@
+# ROS2 build files
+build/
+install/
+log/
+
+# Graphviz / TF tree outputs
+*.gv
+*.pdf
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+
+# Temporary files
+*.swp
+*.tmp

@@ -1,0 +1,32 @@
+swarm_aruco_detector:
+  ros__parameters:
+    # Physical marker side length (metres). MUST match the printed /
+    # Webots-rendered marker on every robot or range estimates will be
+    # wrong by the same ratio.
+    marker_size_m: 0.15
+
+    # OpenCV ArUco dictionary. DICT_4X4_50 carries 50 unique ids in a
+    # compact 4x4 bit pattern; plenty for fleets up to 50 robots and
+    # easier to print than 5x5 or 6x6 at small sizes.
+    aruco_dictionary: 'DICT_4X4_50'
+
+    # Defaults assume the UGV uses the front-facing RGB camera Webots
+    # publishes. Override per robot if you swap to a different camera.
+    # Leave blank to use '<robot_id>/camera/rgb/image_raw'.
+    image_topic: ''
+    camera_info_topic: ''
+
+    publish_annotated: false
+    publish_tf: true
+    peer_distance_rate_hz: 2.0
+
+    # Explicit marker-id -> robot mapping. The detector also accepts the
+    # implicit convention 'marker id N means ugv_{N:02d}' when this list
+    # is empty, which is usually fine. Override here if you renumber.
+    peer_marker_map:
+      - 'ugv_01:1'
+      - 'ugv_02:2'
+      - 'ugv_03:3'
+      - 'ugv_04:4'
+      - 'ugv_05:5'
+      - 'ugv_06:6'

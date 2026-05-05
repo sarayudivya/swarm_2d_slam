@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Launcher for tf_audit — avoids setuptools importlib.metadata lookup."""
+
+def run():
+    from swarm_bringup.tf_audit import main
+    main()
+
+
+if __name__ == '__main__':
+    run()

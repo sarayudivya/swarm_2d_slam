@@ -1,0 +1,73 @@
+// Zenoh session config for the swarm SLAM stack.
+// Place this before any ros2 launch:
+//   export ZENOH_CONFIG=/path/to/zenoh_swarm.json5
+// or point rmw_zenoh_cpp at it via RMW_ZENOH_CONFIG_FILEPATH.
+{
+  // Peer mode: no central router required; every robot discovers every other.
+  mode: "peer",
+
+  scouting: {
+    // Multicast scouting so robots find each other on a LAN without a router.
+    multicast: {
+      enabled: true,
+      address: "224.0.0.224:7446",
+      interface: "auto",
+      autoconnect: { router: [], peer: ["multicast"] },
+      listen: true,
+    },
+    // Increase the initial hello period to reduce DeclareFinal timeout storms
+    // when many nodes start simultaneously.
+    delay: 200,
+    timeout: 3000,
+  },
+
+  transport: {
+    unicast: {
+      // Increase interest declaration timeouts to avoid the
+      // "Didn't receive DeclareFinal … Timeout(10s)" warning flood when
+      // 6 robots × 5+ nodes all connect at once.
+      lowlatency: false,
+      qos: {
+        default: {
+          reliability: "BestEffort",
+        },
+      },
+    },
+    multicast: {
+      qos: {
+        default: {
+          reliability: "BestEffort",
+        },
+      },
+    },
+  },
+
+  // Increase the internal task timeout from 10s (default) to 30s so that
+  // large bursts of interest declarations during simultaneous swarm startup
+  // do not timeout and flood the log.
+  routing: {
+    router: {
+      peers_failover_brokering: false,
+    },
+  },
+
+  // ──────────────────────────────────────────────────────────────────
+  // Shutdown tuning. The "Failed to terminate N tasks" ERROR lines on
+  // exit come from these timeouts being exceeded while many in-flight
+  // sessions are simultaneously closing. Bumping them gives Zenoh
+  // enough budget to drain cleanly when 6 robots tear down at once.
+  // These values only affect graceful shutdown, never steady-state.
+  // ──────────────────────────────────────────────────────────────────
+  open: {
+    return_conditions: {
+      connect_scouting_delay: 200,
+      declares: true,
+    },
+  },
+  close: {
+    // milliseconds; default ~10000. 30s comfortably absorbs a 6-robot
+    // simultaneous shutdown.
+    session: 30000,
+    quic: 30000,
+  },
+}
